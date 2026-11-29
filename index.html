@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini Google 1998 — AI Lab Search Engine (Random Surfer & PageRank)</title>
+<style>
+  /* =========================================
+     AUTHENTIC 1998 VINTAGE GOOGLE AESTHETICS
+     ========================================= */
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 16px;
+    background-color: #ffffff;
+    color: #000000;
+    font-family: "Times New Roman", Times, Georgia, serif;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  .container {
+    max-width: 980px;
+    margin: 0 auto;
+  }
+
+  /* Retro Top Notice */
+  .retro-banner {
+    background-color: #ffffcc;
+    border: 1px dashed #999933;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-family: Arial, Helvetica, sans-serif;
+    margin-bottom: 15px;
+    text-align: center;
+  }
+
+  /* 1998 Google Logo */
+  .logo-wrapper {
+    text-align: center;
+    margin: 15px 0 10px;
+  }
+  .google-logo {
+    font-size: 54px;
+    font-weight: bold;
+    font-family: "Times New Roman", Georgia, serif;
+    letter-spacing: -2px;
+    display: inline-block;
+    text-shadow: 2px 2px 3px #bbbbbb;
+    user-select: none;
+  }
+  .g-blue   { color: #2156d9; }
+  .g-red    { color: #dc2a1b; }
+  .g-yellow { color: #f5b400; }
+  .g-green  { color: #008f39; }
+  .logo-sub {
+    font-size: 13px;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #555;
+    margin-top: -6px;
+  }
+  .lab-tag {
+    display: inline-block;
+    background: #e0f0ff;
+    border: 1px solid #70a0d0;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-family: monospace;
+    font-size: 11px;
+    color: #113366;
+    margin-top: 4px;
+  }
+
+  /* Search Box Section */
+  .search-card {
+    background: #f7f7f7;
+    border: 2px outset #cccccc;
+    padding: 16px;
+    margin: 12px 0 20px;
+    text-align: center;
+  }
+  .search-input-row {
+    margin-bottom: 10px;
+  }
+  input[type="text"] {
+    font-family: Arial, sans-serif;
+    font-size: 16px;
+    padding: 6px 10px;
+    width: 65%;
+    max-width: 520px;
+    border: 2px inset #999999;
+    background: #ffffff;
+  }
+  input[type="text"]:focus {
+    outline: none;
+    border-color: #2156d9;
+  }
+
+  /* Retro Push Buttons */
+  button.retro-btn {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+    padding: 4px 12px;
+    margin: 4px 3px;
+    background-color: #e6e6e6;
+    border: 2px outset #ffffff;
+    cursor: pointer;
+    color: #000000;
+  }
+  button.retro-btn:active {
+    border-style: inset;
+    background-color: #dcdcdc;
+  }
+  button.btn-primary {
+    background-color: #d9e6f7;
+    border-color: #adc7ea;
+  }
+
+  /* 4 Example Buttons Under Search Box */
+  .example-row {
+    margin-top: 8px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 12px;
+    color: #444;
+  }
+  .example-chip {
+    display: inline-block;
+    background: #ffffff;
+    border: 1px solid #aaaaaa;
+    padding: 3px 8px;
+    margin: 3px 2px;
+    cursor: pointer;
+    border-radius: 2px;
+    font-size: 12px;
+    font-family: monospace;
+    color: #0000aa;
+    text-decoration: underline;
+  }
+  .example-chip:hover {
+    background-color: #ffffcc;
+    color: #990000;
+  }
+
+  /* Mode Tabs / Toggle */
+  .tab-bar {
+    display: flex;
+    gap: 4px;
+    border-bottom: 2px solid #2156d9;
+    margin-top: 25px;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+  .tab-btn {
+    padding: 8px 16px;
+    background: #e6e6e6;
+    border: 1px solid #aaaaaa;
+    border-bottom: none;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: bold;
+  }
+  .tab-btn.active {
+    background: #2156d9;
+    color: #ffffff;
+    border-color: #2156d9;
+  }
+  .tab-btn.old-tab.active {
+    background: #993333;
+    border-color: #993333;
+  }
+  .tab-btn.side-by-side.active {
+    background: #2c662d;
+    border-color: #2c662d;
+  }
+
+  /* Section Containers */
+  .rankings-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 15px;
+  }
+  @media (max-width: 780px) {
+    .rankings-grid { grid-template-columns: 1fr; }
+  }
+
+  .engine-column {
+    border: 1px solid #cccccc;
+    background: #ffffff;
+    padding: 12px 14px;
+    border-radius: 4px;
+    box-shadow: 1px 1px 4px rgba(0,0,0,0.06);
+  }
+  .engine-header {
+    border-bottom: 2px solid #333333;
+    padding-bottom: 6px;
+    margin-bottom: 12px;
+  }
+  .engine-header h3 {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .badge-old {
+    background: #ffdddd;
+    color: #990000;
+    border: 1px solid #cc8888;
+    font-size: 11px;
+    font-weight: bold;
+    padding: 2px 6px;
+    font-family: monospace;
+    border-radius: 3px;
+  }
+  .badge-new {
+    background: #ddffdd;
+    color: #006600;
+    border: 1px solid #88cc88;
+    font-size: 11px;
+    font-weight: bold;
+    padding: 2px 6px;
+    font-family: monospace;
+    border-radius: 3px;
+  }
+  .engine-desc {
+    font-size: 12px;
+    font-family: Arial, sans-serif;
+    color: #555555;
+    margin: 4px 0 0;
+  }
+
+  /* Search Result Item (Retro 1998 Style) */
+  .result-item {
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px dotted #cccccc;
+  }
+  .result-item:last-child {
+    border-bottom: none;
+  }
+  .res-rank {
+    font-weight: bold;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    color: #444444;
+  }
+  .res-title {
+    font-size: 17px;
+    color: #0000cc;
+    text-decoration: underline;
+    cursor: pointer;
+    font-family: "Times New Roman", serif;
+  }
+  .res-title:visited {
+    color: #551a8b;
+  }
+  .res-url {
+    font-size: 13px;
+    color: #008000;
+    font-family: Arial, sans-serif;
+    margin: 2px 0;
+  }
+  .res-snippet {
+    font-size: 13px;
+    color: #222222;
+    margin: 2px 0 4px;
+  }
+  .keyword-match {
+    background-color: #ffffaa;
+    font-weight: bold;
+  }
+
+  /* Metric Breakdown Chips */
+  .stat-row {
+    font-size: 11px;
+    font-family: Arial, sans-serif;
+    color: #666666;
+    margin-top: 3px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .stat-pill {
+    background: #f0f0f0;
+    border: 1px solid #dddddd;
+    padding: 1px 5px;
+    border-radius: 2px;
+  }
+  .stat-pill.danger {
+    background: #ffe6e6;
+    color: #b30000;
+    border-color: #ff9999;
+    font-weight: bold;
+  }
+  .stat-pill.success {
+    background: #e6ffe6;
+    color: #006600;
+    border-color: #99cc99;
+  }
+  .score-display {
+    font-weight: bold;
+    color: #2156d9;
+    font-family: monospace;
+    font-size: 12px;
+  }
+
+  /* Educational / Explanation Card */
+  .explainer-box {
+    margin-top: 25px;
+    background: #fafafa;
+    border: 2px solid #336699;
+    padding: 14px 18px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+  }
+  .explainer-box h4 {
+    margin: 0 0 8px;
+    color: #2156d9;
+    font-size: 15px;
+  }
+  .explainer-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media(max-width: 650px) {
+    .explainer-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Random Surfer Simulation Box */
+  .surfer-panel {
+    background: #f0f4f8;
+    border: 1px solid #b0c4de;
+    padding: 12px;
+    margin-top: 15px;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+  }
+  .surfer-track {
+    background: #ffffff;
+    border: 1px inset #cccccc;
+    padding: 8px 12px;
+    font-family: monospace;
+    font-size: 13px;
+    margin: 8px 0;
+    height: 60px;
+    overflow-y: auto;
+  }
+
+  /* Web Graph Table */
+  table.graph-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    font-family: Arial, sans-serif;
+    margin-top: 10px;
+  }
+  table.graph-table th, table.graph-table td {
+    border: 1px solid #cccccc;
+    padding: 4px 8px;
+    text-align: left;
+  }
+  table.graph-table th {
+    background: #eeeeee;
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    margin-top: 40px;
+    padding-top: 15px;
+    border-top: 1px solid #cccccc;
+    font-size: 12px;
+    color: #777777;
+    font-family: Arial, sans-serif;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Retro Lab Banner -->
+  <div class="retro-banner">
+    <b>AI LAB PROJECT 1</b>: Comparative Analysis of Search Engine Algorithms (Pre-1998 Keyword Density vs. Google 1998 Random Surfer PageRank & Anti-Spam Teleportation)
+  </div>
+
+  <!-- Google 1998 Logo -->
+  <div class="logo-wrapper">
+    <div class="google-logo">
+      <span class="g-blue">G</span><span class="g-red">o</span><span class="g-yellow">o</span><span class="g-blue">g</span><span class="g-green">l</span><span class="g-red">e</span><span class="g-blue">!</span>
+    </div>
+    <div class="logo-sub">
+      Search the web using <b>Mini Google 1998</b>
+    </div>
+    <div>
+      <span class="lab-tag">Standalone Single File • No Dependencies • Pure Offline JS</span>
+    </div>
+  </div>
+
+  <!-- Search Card -->
+  <div class="search-card">
+    <div class="search-input-row">
+      <input type="text" id="queryInput" placeholder="Enter keywords to search..." value="ai research">
+    </div>
+    <div>
+      <button class="retro-btn btn-primary" id="searchBtn">Google Search</button>
+      <button class="retro-btn" id="surferBtn">Run Random Surfer Simulation</button>
+      <button class="retro-btn" id="resetBtn">Reset All</button>
+    </div>
+
+    <!-- 4 Example Search Buttons -->
+    <div class="example-row">
+      Try 4 Lab Scenarios:
+      <span class="example-chip" data-q="ai research">1. "ai research" (Academic vs Spam)</span>
+      <span class="example-chip" data-q="buy watches online">2. "buy watches online" (Keyword Stuffed)</span>
+      <span class="example-chip" data-q="python programming">3. "python programming" (High Retention)</span>
+      <span class="example-chip" data-q="free money click here">4. "free money click here" (Phishing & Bad Reports)</span>
+    </div>
+  </div>
+
+  <!-- View Mode Switcher -->
+  <div class="tab-bar">
+    <button class="tab-btn side-by-side active" id="tabBoth">Side-by-Side Comparison (Lab Mode)</button>
+    <button class="tab-btn old-tab" id="tabOld">Ranking 1 Only (Old Fashion)</button>
+    <button class="tab-btn" id="tabNew">Ranking 2 Only (New Fashion PageRank)</button>
+  </div>
+
+  <!-- Results Section -->
+  <div class="rankings-grid" id="rankingsContainer">
+
+    <!-- Ranking 1: Old Fashion -->
+    <div class="engine-column" id="colOld">
+      <div class="engine-header">
+        <h3>
+          <span>Ranking 1: Old Fashion</span>
+          <span class="badge-old">Easily Manipulated</span>
+        </h3>
+        <p class="engine-desc">
+          <b>Algorithm:</b> Raw Keyword Frequency (Term Frequency in Title & Content).
+          <br><b>Flaw:</b> A spam site repeating keywords 50 times effortlessly steals the #1 spot regardless of quality or safety!
+        </p>
+      </div>
+      <div id="resultsOld"></div>
+    </div>
+
+    <!-- Ranking 2: New Fashion -->
+    <div class="engine-column" id="colNew">
+      <div class="engine-header">
+        <h3>
+          <span>Ranking 2: New Fashion</span>
+          <span class="badge-new">Robust & Unmanipulable</span>
+        </h3>
+        <p class="engine-desc">
+          <b>Algorithm:</b> Random Surfer PageRank (damping <i>d</i>=0.85) + Retention Dwell Time − Spam Keyword Penalties − Bad User Reports.
+          <br><b>Result:</b> Spam & scam sites plummet to the bottom. Reputable nodes triumph!
+        </p>
+      </div>
+      <div id="resultsNew"></div>
+    </div>
+
+  </div>
+
+  <!-- Random Surfer Live Simulator Panel -->
+  <div class="surfer-panel" id="surferPanel" style="display:none;">
+    <h4 style="margin:0 0 6px; color:#2156d9;">🚶 Random Surfer Live Walk (PageRank Demonstration)</h4>
+    <p style="margin:0 0 8px; font-size:12px;">
+      The Random Surfer models a human browsing the web: with probability <b>85%</b> ($d=0.85$) they click a random hyperlink on the current page; with probability <b>15%</b> (teleportation) they jump to any random page on the web.
+    </p>
+    <div class="surfer-track" id="surferLog">Click "Run Random Surfer Simulation" to watch 500 stochastic surfer steps...</div>
+    <div id="surferStats"></div>
+  </div>
+
+  <!-- Lab Explainer Box & Formulas -->
+  <div class="explainer-box">
+    <h4>🔬 1st Year AI Lab Evaluation Guide: How the Two Ranking Models Work</h4>
+    <div class="explainer-grid">
+      <div>
+        <b>1. Old Fashion Formula (Pre-1998 / AltaVista & Lycos Style)</b>
+        <p style="margin:4px 0;">
+          $$\text{Score}_{\text{old}} = 3 \times (\text{matches in Title}) + 1 \times (\text{matches in Content})$$
+        </p>
+        <ul style="padding-left:18px; margin:4px 0; font-size:12px;">
+          <li><b>Why it fails:</b> Anyone can insert 50 hidden repetition words into their HTML meta tags or footer (keyword stuffing) to artificially score 50+ points.</li>
+          <li>It treats all websites as equally trusted—giving zero consideration to who links to whom.</li>
+        </ul>
+      </div>
+
+      <div>
+        <b>2. New Fashion Formula (Google 1998 PageRank + Anti-Spam Trust Signals)</b>
+        <p style="margin:4px 0;">
+          $$\text{Score}_{\text{new}} = \text{PageRank} \times \text{Relevance} \times \left(\frac{\text{Retention (sec)}}{60}\right) \times (1 - \text{SpamPenalty}) \times (1 - \text{ReportPenalty})$$
+        </p>
+        <ul style="padding-left:18px; margin:4px 0; font-size:12px;">
+          <li><b>PageRank (Random Surfer):</b> Highly linked pages from reputable sites share incoming link prestige. Spam sites have zero backlinks from real hubs.</li>
+          <li><b>User Retention / Dwell Time:</b> Real users stay on quality sites for 120s–240s, but bounce within 4s from scam/spam pages.</li>
+          <li><b>Bad Reports:</b> Community flags and spam word detectors heavily dock points.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Web Graph Hyperlink Table -->
+    <div style="margin-top:14px; border-top:1px solid #ddd; padding-top:10px;">
+      <b>🌐 The Web Graph (Hyperlinks between Dataset Pages):</b>
+      <table class="graph-table" id="graphTable">
+        <thead>
+          <tr>
+            <th>Page ID</th>
+            <th>Website Name</th>
+            <th>Outgoing Hyperlinks (Points To)</th>
+            <th>User Dwell Time</th>
+            <th>Bad Reports</th>
+          </tr>
+        </thead>
+        <tbody id="graphTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    Mini Google 1998 &bull; Artificial Intelligence Lab &bull; Single-File Offline Demo
+    <br><small>Built with pure HTML5, CSS, and Vanilla JavaScript. No external libraries or servers required.</small>
+  </div>
+
+</div>
+
+<!-- ========================================================
+     JAVASCRIPT: DATASET, ALGORITHMS, & PAGE ENGINE
+     ======================================================== -->
+<script>
+// ==========================================
+// 1. EMBEDDED LAB DATASET (Pages & Web Graph)
+// ==========================================
+const WEB_DATABASE = [
+  {
+    id: "page1",
+    url: "http://www-cs.stanford.edu/ai-lab",
+    title: "Stanford Artificial Intelligence Laboratory (SAIL)",
+    content: "Official research papers and publications on AI research, machine learning, and robotics. Academic excellence since 1962.",
+    outlinks: ["page2", "page5"], // points to MIT and Python
+    retentionSec: 210, // high quality dwell time (3.5 mins)
+    badReports: 0,
+    spamKeywordsFound: 0
+  },
+  {
+    id: "page2",
+    url: "http://www.ai.mit.edu/research",
+    title: "MIT Artificial Intelligence Laboratory",
+    content: "Pioneering AI research, intelligent agent architectures, and computational algorithms for future computing.",
+    outlinks: ["page1", "page5"], // points to Stanford and Python
+    retentionSec: 185,
+    badReports: 0,
+    spamKeywordsFound: 0
+  },
+  {
+    id: "page3",
+    url: "http://www.cheap-watches-discount-shop.fake.com",
+    title: "BUY CHEAP WATCHES watches watches watches Rolex watches discount",
+    content: "Buy cheap watches online now! Rolex watches discount watches cheap watches luxury watches sale watches free watches watches watches click now best watches online!",
+    outlinks: [], // isolated spammer (no outgoing links)
+    retentionSec: 4, // users bounce in 4 seconds
+    badReports: 42, // heavily reported as scam
+    spamKeywordsFound: 14 // blatant keyword repetition
+  },
+  {
+    id: "page4",
+    url: "http://www.free-cash-money-now.scam.net",
+    title: "FREE MONEY CLICK HERE NOW FREE CASH WINNER",
+    content: "Free money click here free cash guaranteed free money cash prizes win money now click click click free cash money ai research scam free money!",
+    outlinks: ["page3"], // links to another spam page
+    retentionSec: 3,
+    badReports: 89, // massive user reports
+    spamKeywordsFound: 18
+  },
+  {
+    id: "page5",
+    url: "http://www.python.org/doc/1998",
+    title: "Python Programming Language Official Documentation",
+    content: "Python is an interpreted, interactive, object-oriented programming language. Excellent for AI research and scripting.",
+    outlinks: ["page1", "page6"], // points to Stanford & Tim Berners Lee
+    retentionSec: 240, // 4 minutes dwell time
+    badReports: 0,
+    spamKeywordsFound: 0
+  },
+  {
+    id: "page6",
+    url: "http://www.w3.org/History/19921103-hypertext/hypertext/WWW/TheProject.html",
+    title: "The World Wide Web Project by Tim Berners-Lee",
+    content: "The WorldWideWeb is a wide-area hypermedia information retrieval initiative aiming to give universal access to a large universe of documents.",
+    outlinks: ["page1", "page2", "page5"], // universal respected hub
+    retentionSec: 195,
+    badReports: 0,
+    spamKeywordsFound: 0
+  },
+  {
+    id: "page7",
+    url: "http://www.amazon.com/watches",
+    title: "Amazon.com: Wrist Watches & Timepieces Store",
+    content: "Shop a genuine selection of men and women wrist watches with customer reviews, warranty, and fast delivery.",
+    outlinks: ["page6"],
+    retentionSec: 140,
+    badReports: 1,
+    spamKeywordsFound: 0
+  },
+  {
+    id: "page8",
+    url: "http://www.phishing-login-page.ru/free-login",
+    title: "Free Money and AI Research Login Free Free Free",
+    content: "Free money bonus! Enter your password for free cash and free AI research grant money click here free free free.",
+    outlinks: ["page4"],
+    retentionSec: 5,
+    badReports: 76,
+    spamKeywordsFound: 12
+  }
+];
+
+// List of known spam words for automated penalty check
+const SPAM_TRIGGERS = ["free", "click here", "winner", "guaranteed", "cheap", "watches watches", "money now", "scam", "discount watches"];
+
+// ==========================================
+// 2. ALGORITHM 1: OLD FASHION (KEYWORD DENSITY)
+// ==========================================
+function computeOldFashionRank(pages, query) {
+  const terms = query.toLowerCase().trim().split(/\s+/).filter(t => t.length > 0);
+  if (terms.length === 0) return [];
+
+  return pages.map(page => {
+    const titleLower = page.title.toLowerCase();
+    const contentLower = page.content.toLowerCase();
+
+    let titleMatches = 0;
+    let contentMatches = 0;
+
+    terms.forEach(term => {
+      // Regex match for each term
+      const titleRegex = new RegExp(escapeRegExp(term), "g");
+      const contentRegex = new RegExp(escapeRegExp(term), "g");
+
+      const tMatch = titleLower.match(titleRegex);
+      const cMatch = contentLower.match(contentRegex);
+
+      if (tMatch) titleMatches += tMatch.length;
+      if (cMatch) contentMatches += cMatch.length;
+    });
+
+    // Old Formula: 3 points per title match, 1 point per content match
+    const rawScore = (titleMatches * 3) + contentMatches;
+
+    return {
+      page: page,
+      score: rawScore,
+      titleMatches: titleMatches,
+      contentMatches: contentMatches,
+      isManipulated: (contentMatches > 5 || titleMatches > 3)
+    };
+  }).filter(res => res.score > 0)
+    .sort((a, b) => b.score - a.score);
+}
+
+// ==========================================
+// 3. ALGORITHM 2: NEW FASHION (PAGERANK + TRUST)
+// ==========================================
+// Compute True PageRank using Random Surfer Power Iteration (d = 0.85)
+function computePageRank(pages, damping = 0.85, iterations = 25) {
+  const N = pages.length;
+  let pr = {};
+  pages.forEach(p => pr[p.id] = 1.0 / N);
+
+  for (let it = 0; it < iterations; it++) {
+    let nextPr = {};
+    pages.forEach(p => nextPr[p.id] = (1.0 - damping) / N);
+
+    pages.forEach(p => {
+      const out = p.outlinks;
+      if (out.length > 0) {
+        const share = (damping * pr[p.id]) / out.length;
+        out.forEach(targetId => {
+          if (nextPr[targetId] !== undefined) {
+            nextPr[targetId] += share;
+          }
+        });
+      } else {
+        // Dangling node: distribute evenly to all
+        const share = (damping * pr[p.id]) / N;
+        pages.forEach(target => nextPr[target.id] += share);
+      }
+    });
+    pr = nextPr;
+  }
+  return pr;
+}
+
+const GLOBAL_PAGERANK = computePageRank(WEB_DATABASE);
+
+function computeNewFashionRank(pages, query) {
+  const terms = query.toLowerCase().trim().split(/\s+/).filter(t => t.length > 0);
+  if (terms.length === 0) return [];
+
+  return pages.map(page => {
+    const titleLower = page.title.toLowerCase();
+    const contentLower = page.content.toLowerCase();
+
+    // 1. Text Relevance (Logarithmic dampening so repetition does not scale infinitely)
+    let termMatches = 0;
+    terms.forEach(term => {
+      const regex = new RegExp(escapeRegExp(term), "g");
+      const m1 = titleLower.match(regex);
+      const m2 = contentLower.match(regex);
+      if (m1) termMatches += (m1.length * 2);
+      if (m2) termMatches += m2.length;
+    });
+
+    if (termMatches === 0) return null; // No relevance
+
+    // Log-dampened relevance: 1 match = 1, 10 matches = ~2.3, 100 matches = ~4.6 (defeats stuffing)
+    const dampedRelevance = Math.log2(1 + termMatches);
+
+    // 2. PageRank from the Random Surfer graph
+    const pageRankScore = GLOBAL_PAGERANK[page.id] || (1.0 / pages.length);
+
+    // 3. User Retention Multiplier (baseline normalized around 60 seconds)
+    // 240s = 2.0x boost; 4s = 0.06x severe downgrade
+    const retentionMultiplier = Math.min(2.5, Math.max(0.05, page.retentionSec / 60.0));
+
+    // 4. Bad Reports Penalty (each bad report heavily taxes the score)
+    const badReportPenalty = Math.max(0.01, 1.0 - (page.badReports * 0.04));
+
+    // 5. Spam Keyword Repetition Penalty
+    let spamCount = 0;
+    SPAM_TRIGGERS.forEach(trig => {
+      if (contentLower.includes(trig) || titleLower.includes(trig)) spamCount++;
+    });
+    const spamPenalty = spamCount > 1 ? Math.max(0.02, 1.0 - (spamCount * 0.25)) : 1.0;
+
+    // Combined Modern Quality Score
+    const finalScore = (pageRankScore * 100) * dampedRelevance * retentionMultiplier * badReportPenalty * spamPenalty;
+
+    return {
+      page: page,
+      finalScore: finalScore,
+      pageRank: pageRankScore,
+      retentionMultiplier: retentionMultiplier,
+      badReports: page.badReports,
+      spamPenalty: spamPenalty,
+      termMatches: termMatches
+    };
+  }).filter(res => res !== null)
+    .sort((a, b) => b.finalScore - a.finalScore);
+}
+
+// ==========================================
+// 4. RANDOM SURFER STOCHASTIC SIMULATION
+// ==========================================
+function runRandomSurferSimulation(steps = 500) {
+  const panel = document.getElementById("surferPanel");
+  panel.style.display = "block";
+
+  const logBox = document.getElementById("surferLog");
+  const statsBox = document.getElementById("surferStats");
+  logBox.innerHTML = "Initializing random surfer on the web graph...<br>";
+
+  const pages = WEB_DATABASE;
+  const N = pages.length;
+  let visitCounts = {};
+  pages.forEach(p => visitCounts[p.id] = 0);
+
+  // Start at a random page
+  let currentIdx = Math.floor(Math.random() * N);
+  let currentPage = pages[currentIdx];
+  const d = 0.85; // Damping factor
+
+  let logSnippet = `Started at [${currentPage.id}]: ${currentPage.title.substring(0, 30)}...<br>`;
+
+  for (let step = 1; step <= steps; step++) {
+    visitCounts[currentPage.id]++;
+    const roll = Math.random();
+
+    if (roll < d && currentPage.outlinks.length > 0) {
+      // Follow a random hyperlink
+      const targetId = currentPage.outlinks[Math.floor(Math.random() * currentPage.outlinks.length)];
+      currentPage = pages.find(p => p.id === targetId);
+    } else {
+      // Teleport (Surfer gets bored or hits a dead end)
+      currentPage = pages[Math.floor(Math.random() * N)];
+    }
+
+    if (step <= 8 || step === steps) {
+      logSnippet += `Step ${step}: Hopped to <b>${currentPage.id}</b> (${currentPage.url})<br>`;
+    } else if (step === 9) {
+      logSnippet += `... hopping across hyperlinks through ${steps} iterations ...<br>`;
+    }
+  }
+
+  logBox.innerHTML = logSnippet;
+
+  // Render Monte Carlo visit percentages vs Theoretical PageRank
+  let statsHtml = `<div style="margin-top:8px;"><b>Surfer Visit Frequency (Simulated vs Theoretical PageRank):</b><table class="graph-table">
+    <tr><th>Page ID</th><th>URL</th><th>Simulated Visits</th><th>Empirical %</th><th>Theoretical PageRank</th></tr>`;
+
+  pages.forEach(p => {
+    const visits = visitCounts[p.id];
+    const empiricalPct = ((visits / steps) * 100).toFixed(1) + "%";
+    const theoryPct = ((GLOBAL_PAGERANK[p.id] || 0) * 100).toFixed(1) + "%";
+    statsHtml += `<tr>
+      <td><b>${p.id}</b></td>
+      <td>${p.url}</td>
+      <td>${visits}</td>
+      <td><b>${empiricalPct}</b></td>
+      <td style="color:#2156d9; font-weight:bold;">${theoryPct}</td>
+    </tr>`;
+  });
+  statsHtml += `</table></div>`;
+  statsBox.innerHTML = statsHtml;
+}
+
+// ==========================================
+// 5. UI RENDERING & EVENT HANDLING
+// ==========================================
+function escapeRegExp(string) {
+  return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function highlightTerms(text, query) {
+  if (!query) return text;
+  const terms = query.toLowerCase().trim().split(/\s+/).filter(t => t.length > 0);
+  let result = text;
+  terms.forEach(term => {
+    const regex = new RegExp(`(${escapeRegExp(term)})`, 'gi');
+    result = result.replace(regex, '<span class="keyword-match">$1</span>');
+  });
+  return result;
+}
+
+function executeSearch() {
+  const query = document.getElementById("queryInput").value.trim();
+  const oldResults = computeOldFashionRank(WEB_DATABASE, query);
+  const newResults = computeNewFashionRank(WEB_DATABASE, query);
+
+  renderOldResults(oldResults, query);
+  renderNewResults(newResults, query);
+}
+
+function renderOldResults(results, query) {
+  const container = document.getElementById("resultsOld");
+  if (results.length === 0) {
+    container.innerHTML = `<p style="color:#888;">No pages matched your query.</p>`;
+    return;
+  }
+
+  let html = `<div style="font-size:12px; color:#555; margin-bottom:10px;">Found ${results.length} results (ranked strictly by keyword repetitions):</div>`;
+  results.forEach((item, index) => {
+    const p = item.page;
+    html += `
+      <div class="result-item">
+        <span class="res-rank">#${index + 1}.</span>
+        <a class="res-title" href="#" onclick="return false;">${highlightTerms(p.title, query)}</a>
+        <div class="res-url">${p.url}</div>
+        <div class="res-snippet">${highlightTerms(p.content, query)}</div>
+        <div class="stat-row">
+          <span class="stat-pill score-display">Raw Score: ${item.score} pts</span>
+          <span class="stat-pill">Title matches: ${item.titleMatches} (×3)</span>
+          <span class="stat-pill">Content matches: ${item.contentMatches}</span>
+          ${item.isManipulated ? `<span class="stat-pill danger">⚠️ High Keyword Stuffing</span>` : ''}
+        </div>
+      </div>
+    `;
+  });
+  container.innerHTML = html;
+}
+
+function renderNewResults(results, query) {
+  const container = document.getElementById("resultsNew");
+  if (results.length === 0) {
+    container.innerHTML = `<p style="color:#888;">No pages matched your query.</p>`;
+    return;
+  }
+
+  let html = `<div style="font-size:12px; color:#555; margin-bottom:10px;">Found ${results.length} results (ranked with PageRank + anti-spam heuristics):</div>`;
+  results.forEach((item, index) => {
+    const p = item.page;
+    const isSpamDownranked = (p.badReports > 5 || p.retentionSec < 15);
+    html += `
+      <div class="result-item" style="${isSpamDownranked ? 'opacity:0.8; background:#fffafa;' : ''}">
+        <span class="res-rank">#${index + 1}.</span>
+        <a class="res-title" href="#" onclick="return false;">${highlightTerms(p.title, query)}</a>
+        <div class="res-url">${p.url}</div>
+        <div class="res-snippet">${highlightTerms(p.content, query)}</div>
+        <div class="stat-row">
+          <span class="stat-pill score-display" style="color:#008f39;">Quality Score: ${item.finalScore.toFixed(3)}</span>
+          <span class="stat-pill">PageRank: ${(item.pageRank * 100).toFixed(1)}%</span>
+          <span class="stat-pill ${p.retentionSec >= 120 ? 'success' : 'danger'}">Dwell Time: ${p.retentionSec}s</span>
+          ${p.badReports > 0 ? `<span class="stat-pill danger">Flags: ${p.badReports} bad reports</span>` : `<span class="stat-pill success">0 flags</span>`}
+          ${item.spamPenalty < 1.0 ? `<span class="stat-pill danger">Spam Penalty: -${((1 - item.spamPenalty)*100).toFixed(0)}%</span>` : ''}
+        </div>
+      </div>
+    `;
+  });
+  container.innerHTML = html;
+}
+
+function populateGraphTable() {
+  const tbody = document.getElementById("graphTableBody");
+  tbody.innerHTML = WEB_DATABASE.map(p => `
+    <tr>
+      <td><b>${p.id}</b></td>
+      <td>${p.title.substring(0, 38)}...</td>
+      <td>${p.outlinks.length > 0 ? p.outlinks.map(id => `<span style="background:#eef; padding:1px 4px; border-radius:2px; margin-right:3px;">→ ${id}</span>`).join(" ") : '<span style="color:#999;">None (Dead End)</span>'}</td>
+      <td>${p.retentionSec} seconds</td>
+      <td>${p.badReports > 0 ? `<span style="color:#cc0000; font-weight:bold;">${p.badReports} reports</span>` : '<span style="color:#008000;">0 clean</span>'}</td>
+    </tr>
+  `).join("");
+}
+
+// ==========================================
+// 6. INITIALIZATION & LISTENERS
+// ==========================================
+document.getElementById("searchBtn").onclick = executeSearch;
+document.getElementById("queryInput").onkeydown = (e) => {
+  if (e.key === "Enter") executeSearch();
+};
+
+document.getElementById("surferBtn").onclick = () => runRandomSurferSimulation(500);
+
+document.getElementById("resetBtn").onclick = () => {
+  document.getElementById("queryInput").value = "ai research";
+  executeSearch();
+  document.getElementById("surferPanel").style.display = "none";
+};
+
+// 4 Lab Example Query Buttons
+document.querySelectorAll(".example-chip").forEach(chip => {
+  chip.onclick = () => {
+    document.getElementById("queryInput").value = chip.dataset.q;
+    executeSearch();
+  };
+});
+
+// View mode tabs
+const tabBoth = document.getElementById("tabBoth");
+const tabOld = document.getElementById("tabOld");
+const tabNew = document.getElementById("tabNew");
+const colOld = document.getElementById("colOld");
+const colNew = document.getElementById("colNew");
+
+tabBoth.onclick = () => {
+  tabBoth.className = "tab-btn side-by-side active";
+  tabOld.className = "tab-btn old-tab";
+  tabNew.className = "tab-btn";
+  colOld.style.display = "block";
+  colNew.style.display = "block";
+};
+
+tabOld.onclick = () => {
+  tabBoth.className = "tab-btn side-by-side";
+  tabOld.className = "tab-btn old-tab active";
+  tabNew.className = "tab-btn";
+  colOld.style.display = "block";
+  colNew.style.display = "none";
+};
+
+tabNew.onclick = () => {
+  tabBoth.className = "tab-btn side-by-side";
+  tabOld.className = "tab-btn old-tab";
+  tabNew.className = "tab-btn active";
+  colOld.style.display = "none";
+  colNew.style.display = "block";
+};
+
+// Initial load
+populateGraphTable();
+executeSearch();
+</script>
+
+</body>
+</html>
